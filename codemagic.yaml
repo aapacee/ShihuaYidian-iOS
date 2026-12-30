@@ -1,0 +1,54 @@
+# 备用云 Mac 构建通道：GitHub Actions 的 xcode-27 runner 排队时，
+# 用 GitHub 登录 https://codemagic.io 添加本仓库，选择该工作流后 Start new build 即可。
+workflows:
+  ios-ipa:
+    name: 石化易电 iOS IPA（iOS 27.0 SDK / 无签名）
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      xcode: 27.0
+      vars:
+        XCODE_PROJECT: "ShihuaYidian.xcodeproj"
+        XCODE_SCHEME: "ShihuaYidian"
+    scripts:
+      - name: 生成 App 图标并安装 XcodeGen
+        script: |
+          set -e
+          python3 scripts/make_icon.py
+          brew install xcodegen || true
+          xcodegen generate
+      - name: 编译并打包 IPA
+        script: |
+          set -e
+          sudo xcode-select -s /Applications/Xcode_27.app 2>/dev/null || true
+          xcodebuild -version
+          xcodebuild -project "$XCODE_PROJECT" \
+            -scheme "$XCODE_SCHEME" \
+            -configuration Release \
+            -sdk iphoneos27.0 \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CONFIGURATION_BUILD_DIR=build/Release-iphoneos \
+            build
+          mkdir -p build/ipa/Payload
+          cp -R build/Release-iphoneos/ShihuaYidian.app build/ipa/Payload/
+          cd build/ipa
+          zip -q -r ShihuaYidian-unsigned.ipa Payload
+          ls -lh ShihuaYidian-unsigned.ipa
+      - name: 可选：上传到 v1.0.0 Release
+        script: |
+          if [ -z "$GITHUB_TOKEN" ]; then
+            echo "未配置 GITHUB_TOKEN，请从构建产物下载 ShihuaYidian-unsigned.ipa"
+            exit 0
+          fi
+          export GH_TOKEN="$GITHUB_TOKEN"
+          gh release upload v1.0.0 build/ipa/ShihuaYidian-unsigned.ipa --clobber \
+            --repo aapacee/ShihuaYidian-iOS || \
+          gh release create v1.0.0 build/ipa/ShihuaYidian-unsigned.ipa \
+            --repo aapacee/ShihuaYidian-iOS \
+            --title "石化易电 iOS v1.0.0 (SDK 27.0)" \
+            --notes "iOS 27.0 SDK 构建的未签名 IPA"
+    artifacts:
+      - build/ipa/ShihuaYidian-unsigned.ipa

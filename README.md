@@ -59,6 +59,15 @@ scripts/make_icon.py              纯标准库生成 1024×1024 蓝底白色闪�
 4. 组装 `Payload/ShihuaYidian.app` 并压缩为 `ShihuaYidian-unsigned.ipa`，上传 Actions Artifact；
 5. 创建 / 更新 `v1.0.0` Release 并上传 IPA。
 
+### 关于 xcode-27 runner 排队
+
+2026 年 12 月起 GitHub 的 `xcode-27` 托管 runner 存在容量排队：job 约 15 分钟拿不到 VM 会被取消，报错 `The job was not acquired by Runner of type hosted even after multiple attempts`，与代码无关。仓库已内置两个补救：
+
+- `.github/workflows/retry-build.yml`：只在 job **从未分配到 runner** 就被取消时自动重跑（最多 8 次），真实编译失败不重试；
+- `codemagic.yaml`：备用云 Mac 通道，用 GitHub 登录 [codemagic.io](https://codemagic.io) 添加本仓库后即可 Start new build；若配置了 `GITHUB_TOKEN`，还会自动上传到 `v1.0.0` Release。
+
+也可以随时在 Actions 页面手动触发 **Build iOS IPA (SDK 27.0)** 再试一次（避开美东工作日白天成功率更高）。
+
 在 macOS 本地构建：
 
 ```bash
