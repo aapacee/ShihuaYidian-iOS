@@ -1,0 +1,92 @@
+name: Build iOS IPA (SDK 27.0)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-shihua-yidian-ipa
+  cancel-in-progress: true
+
+jobs:
+  build-ipa:
+    # GitHub 官方 Xcode 27 镜像（macOS 27 / arm64），内含 Xcode 27.0 + iphoneos27.0 SDK
+    runs-on: xcode-27
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Select Xcode 27.0 / iOS 27.0 SDK
+        run: |
+          set -e
+          sudo xcode-select -s /Applications/Xcode_27.app
+          xcodebuild -version
+          xcodebuild -showsdks | grep 'iphoneos27.0'
+
+      - name: Generate AppIcon.png
+        run: python3 scripts/make_icon.py
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build unsigned app with iphoneos27.0 SDK
+        run: |
+          set -e
+          xcodebuild -project ShihuaYidian.xcodeproj \
+            -scheme ShihuaYidian \
+            -configuration Release \
+            -sdk iphoneos27.0 \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CONFIGURATION_BUILD_DIR=build/Release-iphoneos \
+            clean build
+          mkdir -p build/ipa/Payload
+          rm -rf build/ipa/Payload/ShihuaYidian.app
+          cp -R build/Release-iphoneos/ShihuaYidian.app build/ipa/Payload/
+          cd build/ipa
+          rm -f ShihuaYidian-unsigned.ipa
+          zip -q -r ShihuaYidian-unsigned.ipa Payload
+          cd ../..
+          ls -lh build/ipa/ShihuaYidian-unsigned.ipa
+          echo "--- app info ---"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleDisplayName" build/Release-iphoneos/ShihuaYidian.app/Info.plist || true
+          /usr/libexec/PlistBuddy -c "Print :MinimumOSVersion" build/Release-iphoneos/ShihuaYidian.app/Info.plist || true
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ShihuaYidian-unsigned-IPA
+          path: build/ipa/ShihuaYidian-unsigned.ipa
+          if-no-files-found: error
+
+      - name: Publish IPA to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: v1.0.0
+        run: |
+          set -e
+          IPA="build/ipa/ShihuaYidian-unsigned.ipa"
+          NOTES="## 石化易电 iOS v1.0.0（iOS 27.0 SDK 构建）
+
+          - **构建环境**：GitHub Actions xcode-27 镜像，Xcode 27.0 + iphoneos27.0 SDK，最低支持 iOS 27.0。
+          - **界面参考**：易捷加油小程序「石化易电」——首页服务宫格、附近充电站（距离较近 / 空闲较多 / 推荐站点 / 常用站点）、地图模式、站点详情与分时电价、扫码充电与充电中、订单 / 活动 / 我的。
+          - **安装说明**：本 IPA 为 **未签名** 包，无法直接通过 App Store 或普通方式安装；请使用 AltStore / Sideloadly / 企业证书重签名后安装。
+          - **直接下载**：点击下方 ShihuaYidian-unsigned.ipa。"
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" "$IPA" --clobber
+          else
+            gh release create "$RELEASE_TAG" "$IPA" \
+              --title "石化易电 iOS v1.0.0 (SDK 27.0)" \
+              --notes "$NOTES"
+          fi
