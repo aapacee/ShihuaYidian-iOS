@@ -28,7 +28,10 @@ jobs:
           n=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs" \
             --jq '[.jobs[] | select(.conclusion == "cancelled" and (.runner_name == null or .runner_name == ""))] | length')
           echo "jobs cancelled without a runner: $n (attempt $ATTEMPT)"
-          if [ "$n" -gt 0 ]; then
+          active=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?per_page=20" \
+            --jq '[.workflow_runs[] | select(.name == "Build iOS IPA (SDK 27.0)" and .status == "in_progress")] | length')
+          echo "builds currently running: $active"
+          if [ "$n" -gt 0 ] && [ "$active" -eq 0 ]; then
             gh api -X POST "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/rerun-failed-jobs"
             echo "auto retry requested"
           else
