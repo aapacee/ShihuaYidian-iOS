@@ -168,7 +168,7 @@ struct StationDetailView: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
         .background(Color.white.opacity(0.97))
-        .overlay(Divider(), alignment: .top)
+        .overlay(alignment: .top) { Divider() }
     }
 }
 

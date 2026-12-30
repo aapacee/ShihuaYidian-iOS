@@ -96,14 +96,14 @@ struct HomeView: View {
             // 服务宫格
             VStack(spacing: 14) {
                 LazyVGrid(columns: columns, spacing: 14) {
-                    ForEach(MockData.services, id: \.0) { item in
-                        ServiceTile(title: item.0, icon: item.1, tint: item.2,
-                                    highlight: item.0 == "充电") {
-                            if item.0 == "充电" {
+                    ForEach(MockData.services) { item in
+                        ServiceTile(title: item.title, icon: item.icon, tint: item.tint,
+                                    highlight: item.title == "充电") {
+                            if item.title == "充电" {
                                 store.filter = .nearby
                                 store.showToast("已切换到充电站点")
                             } else {
-                                store.showToast("「\(item.0)」功能演示")
+                                store.showToast("「\(item.title)」功能演示")
                             }
                         }
                     }

@@ -68,6 +68,13 @@ enum AppTab: Int, CaseIterable {
     case home = 0, activity = 1, orders = 2, profile = 3
 }
 
+struct ServiceItem: Identifiable, Hashable {
+    var id: String { title }
+    let title: String
+    let icon: String
+    let tint: String
+}
+
 // MARK: - 演示数据
 enum MockData {
     static let hotline = "95105888"
@@ -158,18 +165,18 @@ enum MockData {
                value: "免费", expire: "2027-03-31 到期", tint: "blue")
     ]
 
-    static let services: [(String, String, String)] = [
-        ("汽/柴", "fuelpump.fill", "red"),
-        ("LNG", "flame.fill", "orange"),
-        ("CNG", "wind", "blue"),
-        ("氢气", "drop.fill", "blue"),
-        ("充电", "bolt.fill", "red"),
-        ("换电", "arrow.triangle.2.circlepath", "blue"),
-        ("司机之家", "house.fill", "orange"),
-        ("易捷到车", "car.fill", "blue"),
-        ("易捷便利店", "bag.fill", "orange"),
-        ("洗车", "drop.circle.fill", "blue"),
-        ("爱跑98", "speedometer", "red"),
-        ("全部服务", "square.grid.2x2.fill", "blue")
+    static let services: [ServiceItem] = [
+        ServiceItem(title: "汽/柴", icon: "fuelpump.fill", tint: "red"),
+        ServiceItem(title: "LNG", icon: "flame.fill", tint: "orange"),
+        ServiceItem(title: "CNG", icon: "wind", tint: "blue"),
+        ServiceItem(title: "氢气", icon: "drop.fill", tint: "blue"),
+        ServiceItem(title: "充电", icon: "bolt.fill", tint: "red"),
+        ServiceItem(title: "换电", icon: "arrow.triangle.2.circlepath", tint: "blue"),
+        ServiceItem(title: "司机之家", icon: "house.fill", tint: "orange"),
+        ServiceItem(title: "易捷到车", icon: "car.fill", tint: "blue"),
+        ServiceItem(title: "易捷便利店", icon: "bag.fill", tint: "orange"),
+        ServiceItem(title: "洗车", icon: "drop.circle.fill", tint: "blue"),
+        ServiceItem(title: "爱跑98", icon: "speedometer", tint: "red"),
+        ServiceItem(title: "全部服务", icon: "square.grid.2x2.fill", tint: "blue")
     ]
 }

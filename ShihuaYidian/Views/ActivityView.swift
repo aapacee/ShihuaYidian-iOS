@@ -16,8 +16,8 @@ struct ActivityView: View {
                         .buttonStyle(.plain)
                     }
                     SectionTitle(title: "精彩活动").padding(.top, 6)
-                    ForEach(activities, id: \.0) { item in
-                        ActivityCard(title: item.0, detail: item.1, icon: item.2, color: item.3)
+                    ForEach(activities) { item in
+                        ActivityCard(title: item.title, detail: item.detail, icon: item.icon, color: item.color)
                     }
                     Text("活动最终解释权归中国石化各销售企业所有 · 演示数据")
                         .font(.system(size: 10))
@@ -53,11 +53,19 @@ struct ActivityView: View {
         .clipShape(RoundedRectangle(cornerRadius: 16))
     }
 
-    private let activities: [(String, String, String, Color)] = [
-        ("蛇年纳福 充电享好礼", "首次在石化易电充电，实付满 30 元赠鸥露纸一包", "gift.fill", Brand.red),
-        ("混动车主专享", "单次加注汽油满 200 元赠充电服务费 7 折券", "car.fill", Brand.blue),
-        ("高速出口周边站点推荐", "城市公共充电站服务费更优惠，充电不排队", "map.fill", Brand.green),
-        ("充电小 Tips", "电量 20% - 80% 区间充电速度最理想，充至 80% 即可出发", "bolt.fill", Brand.orange)
+    private struct ActivityItem: Identifiable {
+        var id: String { title }
+        let title: String
+        let detail: String
+        let icon: String
+        let color: Color
+    }
+
+    private let activities: [ActivityItem] = [
+        ActivityItem(title: "蛇年纳福 充电享好礼", detail: "首次在石化易电充电，实付满 30 元赠鸥露纸一包", icon: "gift.fill", color: Brand.red),
+        ActivityItem(title: "混动车主专享", detail: "单次加注汽油满 200 元赠充电服务费 7 折券", icon: "car.fill", color: Brand.blue),
+        ActivityItem(title: "高速出口周边站点推荐", detail: "城市公共充电站服务费更优惠，充电不排队", icon: "map.fill", color: Brand.green),
+        ActivityItem(title: "充电小 Tips", detail: "电量 20% - 80% 区间充电速度最理想，充至 80% 即可出发", icon: "bolt.fill", color: Brand.orange)
     ]
 }
 

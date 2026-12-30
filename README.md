@@ -44,6 +44,10 @@ scripts/make_icon.py              纯标准库生成 1024×1024 蓝底白色闪�
 
 > 图标 PNG 为二进制文件，未提交到仓库；CI 与本地构建前运行 `python3 scripts/make_icon.py` 生成即可。
 
+## 界面预览
+
+不想等编译、或没有 Mac？直接打开 `docs/preview.html`（纯静态单文件），可以看到首页、站点详情、充电中、我的四个屏幕的界面还原效果。
+
 ## 打包与发布
 
 推送到 `main`、推送 `v*` 标签，或在 Actions 页面手动触发 **Build iOS IPA (SDK 27.0)** 即可：
