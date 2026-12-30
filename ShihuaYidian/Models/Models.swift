@@ -65,14 +65,13 @@ enum StationFilter: String, CaseIterable, Identifiable {
 }
 
 enum AppTab: Int, CaseIterable {
-    case home = 0, activity = 1, orders = 2, profile = 3
+    case home = 0, orders = 1, profile = 2
 }
 
-struct ServiceItem: Identifiable, Hashable {
-    var id: String { title }
-    let title: String
-    let icon: String
-    let tint: String
+enum AppSheet: String, Identifiable {
+    case scanner
+    case coupons
+    var id: String { rawValue }
 }
 
 // MARK: - 演示数据
@@ -165,18 +164,4 @@ enum MockData {
                value: "免费", expire: "2027-03-31 到期", tint: "blue")
     ]
 
-    static let services: [ServiceItem] = [
-        ServiceItem(title: "汽/柴", icon: "fuelpump.fill", tint: "red"),
-        ServiceItem(title: "LNG", icon: "flame.fill", tint: "orange"),
-        ServiceItem(title: "CNG", icon: "wind", tint: "blue"),
-        ServiceItem(title: "氢气", icon: "drop.fill", tint: "blue"),
-        ServiceItem(title: "充电", icon: "bolt.fill", tint: "red"),
-        ServiceItem(title: "换电", icon: "arrow.triangle.2.circlepath", tint: "blue"),
-        ServiceItem(title: "司机之家", icon: "house.fill", tint: "orange"),
-        ServiceItem(title: "易捷到车", icon: "car.fill", tint: "blue"),
-        ServiceItem(title: "易捷便利店", icon: "bag.fill", tint: "orange"),
-        ServiceItem(title: "洗车", icon: "drop.circle.fill", tint: "blue"),
-        ServiceItem(title: "爱跑98", icon: "speedometer", tint: "red"),
-        ServiceItem(title: "全部服务", icon: "square.grid.2x2.fill", tint: "blue")
-    ]
 }

@@ -75,13 +75,13 @@ struct ProfileView: View {
             SectionTitle(title: "我的服务").padding(.bottom, 4)
             LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 4), spacing: 16) {
                 QuickEntry(title: "我的订单", icon: "doc.text.fill") { store.tab = .orders }
-                QuickEntry(title: "卡券中心", icon: "ticket.fill") { store.tab = .activity }
+                QuickEntry(title: "卡券中心", icon: "ticket.fill") { store.activeSheet = .coupons }
                 QuickEntry(title: "我的车辆", icon: "car.fill") { store.showToast("已绑定车辆：皖E·D88866") }
                 QuickEntry(title: "我要开票", icon: "receipt.fill") { store.tab = .orders }
                 QuickEntry(title: "钱包加油", icon: "creditcard.fill") { store.showToast("钱包加油演示") }
                 QuickEntry(title: "电子加油卡", icon: "wallet.pass.fill") { store.showToast("电子加油卡演示") }
                 QuickEntry(title: "常用站点", icon: "star.fill") { store.filter = .favorite; store.tab = .home }
-                QuickEntry(title: "扫码充电", icon: "qrcode.viewfinder") { store.showScanner = true }
+                QuickEntry(title: "扫码充电", icon: "qrcode.viewfinder") { store.activeSheet = .scanner }
             }
             .padding(.vertical, 6)
         }

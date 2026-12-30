@@ -14,7 +14,7 @@ final class AppStore: ObservableObject {
     @Published var coupons: [Coupon] = MockData.coupons
 
     @Published var detailStation: Station? = nil
-    @Published var showScanner: Bool = false
+    @Published var activeSheet: AppSheet? = nil
     @Published var chargingStation: Station? = nil
     @Published var toast: String? = nil
 
@@ -66,7 +66,7 @@ final class AppStore: ObservableObject {
         chargingKwh = 0
         chargingSeconds = 0
         isCharging = true
-        showScanner = false
+        activeSheet = nil
     }
 
     func tickCharging() {

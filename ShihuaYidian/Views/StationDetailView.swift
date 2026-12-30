@@ -152,7 +152,7 @@ struct StationDetailView: View {
             }
             Button {
                 store.detailStation = station
-                store.showScanner = true
+                store.activeSheet = .scanner
             } label: {
                 HStack(spacing: 6) {
                     Image(systemName: "qrcode.viewfinder").font(.system(size: 16))

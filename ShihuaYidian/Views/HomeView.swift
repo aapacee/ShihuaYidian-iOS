@@ -3,8 +3,6 @@ import SwiftUI
 struct HomeView: View {
     @EnvironmentObject var store: AppStore
 
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: 4)
-
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -93,29 +91,6 @@ struct HomeView: View {
     // MARK: 主体
     private var content: some View {
         VStack(spacing: 14) {
-            // 服务宫格
-            VStack(spacing: 14) {
-                LazyVGrid(columns: columns, spacing: 14) {
-                    ForEach(MockData.services) { item in
-                        ServiceTile(title: item.title, icon: item.icon, tint: item.tint,
-                                    highlight: item.title == "充电") {
-                            if item.title == "充电" {
-                                store.filter = .nearby
-                                store.showToast("已切换到充电站点")
-                            } else {
-                                store.showToast("「\(item.title)」功能演示")
-                            }
-                        }
-                    }
-                }
-            }
-            .padding(.vertical, 16)
-            .padding(.horizontal, 12)
-            .background(Color.white)
-            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .padding(.horizontal, 12)
-            .offset(y: -26)
-
             VStack(spacing: 14) {
                 brandBanner
                 quickEntries
@@ -146,7 +121,7 @@ struct HomeView: View {
                         .font(.system(size: 10))
                         .foregroundColor(.white.opacity(0.75))
                     HStack(spacing: 8) {
-                        Button { store.showScanner = true } label: {
+                        Button { store.activeSheet = .scanner } label: {
                             HStack(spacing: 4) {
                                 Image(systemName: "qrcode.viewfinder").font(.system(size: 12))
                                 Text("扫码充电").font(.system(size: 12, weight: .semibold))
@@ -188,7 +163,7 @@ struct HomeView: View {
     private var quickEntries: some View {
         HStack(spacing: 0) {
             QuickEntry(title: "我的订单", icon: "doc.text.fill") { store.tab = .orders }
-            QuickEntry(title: "卡券中心", icon: "ticket.fill") { store.tab = .activity }
+            QuickEntry(title: "卡券中心", icon: "ticket.fill") { store.activeSheet = .coupons }
             QuickEntry(title: "我的车辆", icon: "car.fill") { store.tab = .profile }
             QuickEntry(title: "我要开票", icon: "receipt.fill") { store.tab = .orders }
             QuickEntry(title: "账户余额", icon: "creditcard.fill") { store.tab = .profile }

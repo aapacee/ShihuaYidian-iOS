@@ -1,53 +1,5 @@
 import SwiftUI
 
-// MARK: - 首页服务宫格
-struct ServiceTile: View {
-    let title: String
-    let icon: String
-    let tint: String
-    var highlight: Bool = false
-    let action: () -> Void
-
-    private var color: Color {
-        switch tint {
-        case "red": return Brand.red
-        case "orange": return Brand.orange
-        default: return Brand.blue
-        }
-    }
-
-    var body: some View {
-        Button(action: action) {
-            VStack(spacing: 7) {
-                ZStack(alignment: .topTrailing) {
-                    Image(systemName: icon)
-                        .font(.system(size: 21, weight: .medium))
-                        .foregroundColor(color)
-                        .frame(width: 42, height: 42)
-                        .background(color.opacity(0.09))
-                        .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
-                    if highlight {
-                        Text("电")
-                            .font(.system(size: 9, weight: .bold))
-                            .foregroundColor(.white)
-                            .frame(width: 16, height: 16)
-                            .background(Brand.red)
-                            .clipShape(Circle())
-                            .offset(x: 4, y: -4)
-                    }
-                }
-                Text(title)
-                    .font(.system(size: 11.5, weight: .medium))
-                    .foregroundColor(Brand.ink)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-            }
-            .frame(maxWidth: .infinity)
-        }
-        .buttonStyle(.plain)
-    }
-}
-
 // MARK: - 快捷入口
 struct QuickEntry: View {
     let title: String

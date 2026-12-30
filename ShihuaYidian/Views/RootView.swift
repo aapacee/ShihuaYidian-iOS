@@ -9,10 +9,6 @@ struct RootView: View {
                 .tabItem { Label("首页", systemImage: "house.fill") }
                 .tag(AppTab.home)
 
-            ActivityView()
-                .tabItem { Label("活动", systemImage: "gift.fill") }
-                .tag(AppTab.activity)
-
             OrdersView()
                 .tabItem { Label("订单", systemImage: "doc.text.fill") }
                 .tag(AppTab.orders)
@@ -22,8 +18,13 @@ struct RootView: View {
                 .tag(AppTab.profile)
         }
         .tint(Brand.red)
-        .sheet(isPresented: $store.showScanner) {
-            ScanChargeView().environmentObject(store)
+        .sheet(item: $store.activeSheet) { sheet in
+            switch sheet {
+            case .scanner:
+                ScanChargeView().environmentObject(store)
+            case .coupons:
+                ActivityView().environmentObject(store)
+            }
         }
         .fullScreenCover(item: $store.chargingStation) { station in
             ChargingView(station: station).environmentObject(store)

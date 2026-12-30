@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ActivityView: View {
     @EnvironmentObject var store: AppStore
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationStack {
@@ -28,8 +29,15 @@ struct ActivityView: View {
                 .padding(.top, 12)
             }
             .background(Brand.bg.ignoresSafeArea())
-            .navigationTitle("活动")
+            .navigationTitle("卡券中心")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { dismiss() } label: {
+                        Image(systemName: "xmark").foregroundColor(Brand.ink)
+                    }
+                }
+            }
         }
     }
 
