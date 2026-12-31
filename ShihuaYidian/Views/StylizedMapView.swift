@@ -19,7 +19,7 @@ struct StylizedMapView: View {
                 Map(position: $camera) {
                     UserAnnotation()
                     ForEach(nearby) { station in
-                        Annotation(coordinate: station.coordinate) {
+                        Annotation(station.name, coordinate: station.coordinate) {
                             StationPin(station: station, selected: selected?.id == station.id)
                                 .onTapGesture { withAnimation { selected = station } }
                         }

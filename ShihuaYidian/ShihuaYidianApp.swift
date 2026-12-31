@@ -38,7 +38,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, WXApiDelegate {
 
     func application(_ app: UIApplication, open url: URL,
                      options: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
-        WXApi.handleOpenURL(url, delegate: self)
+        WXApi.handleOpen(url, delegate: self)
     }
 
     func application(_ application: UIApplication,

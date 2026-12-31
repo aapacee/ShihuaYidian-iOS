@@ -203,9 +203,8 @@ struct ScanChargeView: View {
         scannedCode = code
         // 若二维码里带 stationId / station_id 参数，自动切换到对应站点
         if let components = URLComponents(string: code),
-           let item = components.queryItems?.first(where: {
-               ["stationid", "station_id", "id"].contains($0.key.lowercased())
-           }),
+           let items = components.queryItems,
+           let item = items.first(where: { ["stationid", "station_id", "id"].contains($0.key.lowercased()) }),
            let matched = store.stations.first(where: { $0.id == item.value }) {
             store.detailStation = matched
         }

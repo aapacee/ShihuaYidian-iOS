@@ -43,7 +43,7 @@ final class WeChatAuthService: ObservableObject {
         request.scope = "snsapi_userinfo"
         request.state = "shihua_yidian_\(UUID().uuidString.prefix(8))"
         DispatchQueue.main.async {
-            WXApi.sendReq(request) { success in
+            WXApi.send(request) { success in
                 DispatchQueue.main.async {
                     self.isBusy = success
                     self.message = success
