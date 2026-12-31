@@ -52,7 +52,7 @@ struct StationDetailView: View {
                 }
                 Spacer()
                 Button {
-                    store.showToast("正在为您规划前往「\(station.name)」的路线")
+                    store.navigate(to: station)
                 } label: {
                     VStack(spacing: 3) {
                         Image(systemName: "arrow.triangle.turn.up.right.diamond.fill")
@@ -128,6 +128,12 @@ struct StationDetailView: View {
         VStack(alignment: .leading, spacing: 4) {
             SectionTitle(title: "站点信息").padding(.bottom, 4)
             InfoRow(icon: "clock.fill", title: "开放时间", value: station.openHours, showArrow: false)
+            Divider()
+            InfoRow(icon: "location.fill", title: "距您当前位置",
+                    value: store.distanceText(for: station), showArrow: false)
+            Divider()
+            InfoRow(icon: "map.fill", title: "经纬度",
+                    value: String(format: "%.6f / %.6f", station.latitude, station.longitude), showArrow: false)
             Divider()
             InfoRow(icon: "doc.text.fill", title: "发票服务", value: station.invoice ? "可开票" : "暂不可开票")
             Divider()

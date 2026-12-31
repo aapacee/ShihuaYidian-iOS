@@ -1,5 +1,7 @@
 *.xcodeproj/
 build/
+ShihuaYidian/Info.plist
+ShihuaYidian/ShihuaYidian.entitlements
 DerivedData/
 .DS_Store
 *.ipa

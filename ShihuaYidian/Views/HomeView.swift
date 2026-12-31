@@ -16,6 +16,12 @@ struct HomeView: View {
             .navigationDestination(for: Station.self) { station in
                 StationDetailView(station: station).environmentObject(store)
             }
+            .onAppear {
+                store.requestLocation()
+            }
+            .task {
+                await store.loadStations()
+            }
         }
     }
 
@@ -92,6 +98,7 @@ struct HomeView: View {
     private var content: some View {
         VStack(spacing: 14) {
             VStack(spacing: 14) {
+                locationBanner
                 brandBanner
                 quickEntries
                 stationSection
@@ -100,6 +107,43 @@ struct HomeView: View {
             .offset(y: -26)
             .padding(.bottom, 16)
         }
+    }
+
+    // MARK: 真实定位状态
+    private var locationBanner: some View {
+        HStack(spacing: 8) {
+            Image(systemName: store.locationService.isAuthorized ? "location.fill" : "location.slash.fill")
+                .font(.system(size: 13))
+                .foregroundColor(Brand.blue)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(store.locationService.statusText)
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundColor(Brand.ink)
+                Text(store.usingLiveStations ? "站点数据来自实时接口" : "站点数据：内置离线数据（可配置真实接口）")
+                    .font(.system(size: 10))
+                    .foregroundColor(Brand.sub)
+            }
+            Spacer()
+            if !store.locationService.isAuthorized {
+                Button {
+                    if store.locationService.authorization == .notDetermined {
+                        store.requestLocation()
+                    } else {
+                        store.locationService.openSettings()
+                    }
+                } label: {
+                    Text("开启定位")
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundColor(.white)
+                        .padding(.horizontal, 11).padding(.vertical, 6)
+                        .background(Brand.red)
+                        .clipShape(Capsule())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(11)
+        .cardBackground()
     }
 
     // MARK: 石化易电主视觉
@@ -133,7 +177,7 @@ struct HomeView: View {
                         }
                         .buttonStyle(.plain)
                         Button {
-                            if let s = store.stations.first { store.startCharging(s) }
+                            if let s = store.stations.first { Task { await store.startCharging(s) } }
                         } label: {
                             HStack(spacing: 4) {
                                 Image(systemName: "bolt.fill").font(.system(size: 12))

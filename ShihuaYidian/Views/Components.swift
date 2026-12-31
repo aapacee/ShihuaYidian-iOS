@@ -57,7 +57,7 @@ struct StationCard: View {
                 GunBadge(title: "快", idle: station.fastIdle, total: station.fastTotal)
                 GunBadge(title: "慢", idle: station.slowIdle, total: station.slowTotal)
                 Spacer()
-                Text(station.distanceText)
+                Text(store.distanceText(for: station))
                     .font(.system(size: 11.5))
                     .foregroundColor(Brand.sub)
             }
@@ -80,7 +80,7 @@ struct StationCard: View {
                 }
                 Spacer()
                 Button {
-                    store.showToast("正在为您规划前往「\(station.name)」的路线")
+                    store.navigate(to: station)
                 } label: {
                     HStack(spacing: 4) {
                         Image(systemName: "arrow.triangle.turn.up.right.diamond.fill")

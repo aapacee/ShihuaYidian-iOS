@@ -1,80 +1,94 @@
 import SwiftUI
 import Combine
+import AVFoundation
+import UIKit
 
 struct ScanChargeView: View {
     @EnvironmentObject var store: AppStore
     @Environment(\.dismiss) private var dismiss
-    @State private var scanning = false
 
-    private var station: Station { store.detailStation ?? store.stations[0] }
+    @State private var cameraStatus: AVAuthorizationStatus = AVCaptureDevice.authorizationStatus(for: .video)
+    @State private var isActive = true
+    @State private var scanning = false
+    @State private var torchOn = false
+    @State private var scannedCode: String?
+    @State private var manualCode = ""
+    @State private var showManualInput = false
+
+    private var station: Station {
+        store.detailStation ?? store.stations.first ?? MockData.stations[0]
+    }
 
     var body: some View {
         NavigationStack {
             ZStack(alignment: .top) {
                 Color(red: 0.07, green: 0.10, blue: 0.15).ignoresSafeArea()
 
-                VStack(spacing: 22) {
-                    Text("扫一扫充电桩二维码")
-                        .font(.system(size: 17, weight: .semibold))
-                        .foregroundColor(.white)
-                        .padding(.top, 26)
-
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 16)
-                            .fill(Color.white.opacity(0.06))
-                            .frame(width: 250, height: 250)
-                        CornerFrame()
-                            .stroke(Color.white.opacity(0.9), lineWidth: 3)
-                            .frame(width: 250, height: 250)
-                        Image(systemName: "qrcode")
-                            .font(.system(size: 130))
-                            .foregroundColor(.white.opacity(0.16))
-                        RoundedRectangle(cornerRadius: 2)
-                            .fill(Brand.red.opacity(0.85))
-                            .frame(width: 216, height: 2)
-                            .offset(y: scanning ? 96 : -96)
-                            .animation(.easeInOut(duration: 1.8).repeatForever(autoreverses: true), value: scanning)
-                    }
-                    .onAppear { scanning = true }
-
-                    Text("将充电桩上的二维码放入框内，即可自动识别")
-                        .font(.system(size: 12))
-                        .foregroundColor(.white.opacity(0.65))
-
-                    HStack(spacing: 46) {
-                        ScanTool(icon: "bolt.fill", title: "手电筒") { store.showToast("手电筒已打开") }
-                        ScanTool(icon: "photo.fill", title: "相册") { store.showToast("已选择相册二维码") }
-                        ScanTool(icon: "keyboard.fill", title: "终端编号") { store.showToast("请输入充电桩终端编号") }
-                    }
-
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("充电指引")
-                            .font(.system(size: 13, weight: .semibold))
+                ScrollView {
+                    VStack(spacing: 18) {
+                        Text("扫一扫充电桩二维码")
+                            .font(.system(size: 17, weight: .semibold))
                             .foregroundColor(.white)
-                        Text("插枪 → 扫充电桩二维码 → 在线充值 → 开始充电 → 充满自动停 / 手动终止 → 系统自动退款")
-                            .font(.system(size: 11.5))
-                            .foregroundColor(.white.opacity(0.6))
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(14)
-                    .background(Color.white.opacity(0.07))
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
-                    .padding(.horizontal, 24)
+                            .padding(.top, 20)
 
-                    VStack(spacing: 10) {
-                        PrimaryButton(title: "一键充电 · 立即开始") {
-                            store.startCharging(station)
+                        scannerFrame
+                            .frame(width: 250, height: 250)
+
+                        Text(scannedCode == nil ? "将充电桩上的二维码放入框内，即可自动识别" : "识别成功，可开始充电")
+                            .font(.system(size: 12))
+                            .foregroundColor(.white.opacity(0.65))
+
+                        if let code = scannedCode {
+                            resultCard(code: code)
                         }
-                        Text("当前站点：\(station.priceText) 元/度(kWh) · 快 闲\(station.fastIdle)/\(station.fastTotal)")
-                            .font(.system(size: 10.5))
-                            .foregroundColor(.white.opacity(0.55))
-                    }
-                    .padding(.horizontal, 24)
 
-                    Spacer()
+                        HStack(spacing: 46) {
+                            ScanTool(icon: torchOn ? "bolt.fill" : "bolt", title: "手电筒") {
+                                torchOn.toggle()
+                            }
+                            ScanTool(icon: "arrow.clockwise", title: "重新扫描") {
+                                scannedCode = nil
+                                isActive = true
+                            }
+                            ScanTool(icon: "keyboard.fill", title: "终端编号") {
+                                showManualInput = true
+                            }
+                        }
+
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("充电指引")
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundColor(.white)
+                            Text("插枪 → 扫充电桩二维码 → 在线充值 → 开始充电 → 充满自动停 / 手动终止 → 系统自动退款")
+                                .font(.system(size: 11.5))
+                                .foregroundColor(.white.opacity(0.6))
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(14)
+                        .background(Color.white.opacity(0.07))
+                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                        .padding(.horizontal, 24)
+
+                        VStack(spacing: 10) {
+                            PrimaryButton(title: "一键充电 · 立即开始") {
+                                Task { await store.startCharging(station) }
+                            }
+                            Text("当前站点：\(station.priceText) 元/度(kWh) · 快 闲\(station.fastIdle)/\(station.fastTotal)")
+                                .font(.system(size: 10.5))
+                                .foregroundColor(.white.opacity(0.55))
+                            if !AppConfig.hasBackend {
+                                Text("未配置充电服务接口 · 一键充电为演示模式")
+                                    .font(.system(size: 10))
+                                    .foregroundColor(Brand.orange.opacity(0.9))
+                            }
+                        }
+                        .padding(.horizontal, 24)
+                    }
+                    .padding(.bottom, 24)
                 }
             }
+            .onAppear(perform: requestCameraIfNeeded)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { dismiss() } label: {
@@ -82,6 +96,118 @@ struct ScanChargeView: View {
                     }
                 }
             }
+            .alert("输入充电桩终端编号", isPresented: $showManualInput) {
+                TextField("终端编号", text: $manualCode)
+                Button("取消", role: .cancel) { }
+                Button("确定") {
+                    let code = manualCode.trimmingCharacters(in: .whitespacesAndNewlines)
+                    if !code.isEmpty { handle(code: code) }
+                }
+            } message: {
+                Text("摄像头不可用或二维码损坏时，可手动录入终端编号")
+            }
+        }
+    }
+
+    // MARK: 摄像头画面 / 权限状态
+    private var scannerFrame: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 16)
+                .fill(Color.white.opacity(0.06))
+
+            if cameraStatus == .authorized {
+                QRScannerRepresentable(isActive: $isActive, torchOn: $torchOn) { code in
+                    handle(code: code)
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 16))
+            } else {
+                VStack(spacing: 12) {
+                    Image(systemName: "camera.fill")
+                        .font(.system(size: 38))
+                        .foregroundColor(.white.opacity(0.35))
+                    Text(cameraStatus == .notDetermined ? "正在申请相机权限…" : "需要相机权限才能扫码")
+                        .font(.system(size: 11.5))
+                        .foregroundColor(.white.opacity(0.7))
+                    if cameraStatus != .notDetermined {
+                        Button {
+                            if let url = URL(string: UIApplication.openSettingsURLString) {
+                                UIApplication.shared.open(url)
+                            }
+                        } label: {
+                            Text("去开启权限")
+                                .font(.system(size: 11.5, weight: .medium))
+                                .foregroundColor(.white)
+                                .padding(.horizontal, 14).padding(.vertical, 7)
+                                .background(Brand.red)
+                                .clipShape(Capsule())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+
+            CornerFrame()
+                .stroke(Color.white.opacity(0.9), lineWidth: 3)
+
+            if scannedCode == nil, cameraStatus == .authorized {
+                RoundedRectangle(cornerRadius: 2)
+                    .fill(Brand.red.opacity(0.85))
+                    .frame(width: 216, height: 2)
+                    .offset(y: scanning ? 96 : -96)
+                    .animation(.easeInOut(duration: 1.8).repeatForever(autoreverses: true), value: scanning)
+                    .onAppear { scanning = true }
+            }
+        }
+    }
+
+    private func resultCard(code: String) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("已识别二维码")
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundColor(.white)
+            Text(code)
+                .font(.system(size: 10.5))
+                .foregroundColor(.white.opacity(0.65))
+                .lineLimit(2)
+            Button {
+                Task { await store.startCharging(station, terminalCode: code) }
+            } label: {
+                Text("开始充电")
+                    .font(.system(size: 13.5, weight: .semibold))
+                    .foregroundColor(.white)
+                    .frame(maxWidth: .infinity, minHeight: 40)
+                    .background(Brand.red)
+                    .clipShape(RoundedRectangle(cornerRadius: 9))
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(12)
+        .background(Color.white.opacity(0.08))
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .padding(.horizontal, 24)
+    }
+
+    private func requestCameraIfNeeded() {
+        cameraStatus = AVCaptureDevice.authorizationStatus(for: .video)
+        if cameraStatus == .notDetermined {
+            AVCaptureDevice.requestAccess(for: .video) { granted in
+                DispatchQueue.main.async {
+                    cameraStatus = granted ? .authorized : .denied
+                }
+            }
+        }
+    }
+
+    private func handle(code: String) {
+        isActive = false
+        scannedCode = code
+        // 若二维码里带 stationId / station_id 参数，自动切换到对应站点
+        if let components = URLComponents(string: code),
+           let item = components.queryItems?.first(where: {
+               ["stationid", "station_id", "id"].contains($0.key.lowercased())
+           }),
+           let matched = store.stations.first(where: { $0.id == item.value }) {
+            store.detailStation = matched
         }
     }
 }
@@ -137,6 +263,9 @@ struct ChargingView: View {
                         .font(.system(size: 14, weight: .semibold))
                         .foregroundColor(.white)
                     Spacer()
+                    if store.isSimulation {
+                        TagPill(text: "演示模式", tint: Brand.orange, filled: true)
+                    }
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 20)
@@ -176,7 +305,9 @@ struct ChargingView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 14))
                 .padding(.horizontal, 20)
 
-                Text("充满自动停或手动终止停电 · 系统自动退款")
+                Text(store.isSimulation
+                     ? "演示模式：数据为本地模拟，配置充电接口后即为真实电量"
+                     : "实时读取充电桩状态 · 充满自动停或手动终止 · 系统自动退款")
                     .font(.system(size: 11))
                     .foregroundColor(.white.opacity(0.65))
 

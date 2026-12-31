@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ProfileView: View {
     @EnvironmentObject var store: AppStore
+    @ObservedObject private var auth = WeChatAuthService.shared
     @State private var showRecharge = false
 
     var body: some View {
@@ -12,7 +13,7 @@ struct ProfileView: View {
                     functionsCard
                     vehicleCard
                     serviceCard
-                    Text("石化易电 · iOS 27.0 SDK 演示版 v1.0.0")
+                    Text("石化易电 · iOS 27.0 SDK v2.0.0")
                         .font(.system(size: 10))
                         .foregroundColor(Brand.sub)
                         .frame(maxWidth: .infinity)
@@ -37,32 +38,73 @@ struct ProfileView: View {
                 HStack(spacing: 12) {
                     ZStack {
                         Circle().fill(Color.white.opacity(0.20)).frame(width: 52, height: 52)
-                        Image(systemName: "person.fill").font(.system(size: 26)).foregroundColor(.white)
+                        if let avatar = auth.user?.avatar, let url = URL(string: avatar), !avatar.isEmpty {
+                            AsyncImage(url: url) { image in
+                                image.resizable().scaledToFill()
+                            } placeholder: {
+                                Image(systemName: "person.fill").font(.system(size: 26)).foregroundColor(.white)
+                            }
+                            .frame(width: 52, height: 52)
+                            .clipShape(Circle())
+                        } else {
+                            Image(systemName: "person.fill").font(.system(size: 26)).foregroundColor(.white)
+                        }
                     }
                     VStack(alignment: .leading, spacing: 5) {
-                        Text("易捷会员").font(.system(size: 17, weight: .bold)).foregroundColor(.white)
-                        Text("权益会员 ·  ID 8888 6626")
+                        Text(auth.user?.nickname ?? "未登录")
+                            .font(.system(size: 17, weight: .bold)).foregroundColor(.white)
+                        Text(auth.user == nil
+                             ? "使用微信一键登录"
+                             : "微信已登录 · \(auth.user.map { String($0.openid.prefix(10)) } ?? "")")
                             .font(.system(size: 11)).foregroundColor(.white.opacity(0.8))
                     }
                     Spacer()
-                    TagPill(text: "会员专享", tint: Brand.orange, filled: true)
-                }
-                HStack(alignment: .bottom) {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text("账户余额(元)").font(.system(size: 11)).foregroundColor(.white.opacity(0.75))
-                        Text(String(format: "%.2f", store.balance))
-                            .font(.system(size: 27, weight: .bold, design: .rounded))
-                            .foregroundColor(.white)
+                    if auth.user != nil {
+                        TagPill(text: "已登录", tint: Brand.green, filled: true)
                     }
-                    Spacer()
-                    Button { showRecharge = true } label: {
-                        Text("充值").font(.system(size: 13, weight: .semibold))
-                            .foregroundColor(Brand.blue)
-                            .padding(.horizontal, 18).padding(.vertical, 8)
-                            .background(Color.white)
-                            .clipShape(Capsule())
+                }
+
+                if auth.user == nil {
+                    Button { auth.login() } label: {
+                        HStack(spacing: 7) {
+                            Image(systemName: "message.fill").font(.system(size: 15))
+                            Text("微信登录").font(.system(size: 14.5, weight: .semibold))
+                        }
+                        .foregroundColor(.white)
+                        .frame(maxWidth: .infinity, minHeight: 40)
+                        .background(Color(red: 0.04, green: 0.73, blue: 0.36))
+                        .clipShape(RoundedRectangle(cornerRadius: 10))
                     }
                     .buttonStyle(.plain)
+                    if let message = auth.message {
+                        Text(message)
+                            .font(.system(size: 10))
+                            .foregroundColor(.white.opacity(0.75))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                } else {
+                    HStack(alignment: .bottom) {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text("账户余额(元)").font(.system(size: 11)).foregroundColor(.white.opacity(0.75))
+                            Text(String(format: "%.2f", store.balance))
+                                .font(.system(size: 27, weight: .bold, design: .rounded))
+                                .foregroundColor(.white)
+                        }
+                        Spacer()
+                        Button { showRecharge = true } label: {
+                            Text("充值").font(.system(size: 13, weight: .semibold))
+                                .foregroundColor(Brand.blue)
+                                .padding(.horizontal, 18).padding(.vertical, 8)
+                                .background(Color.white)
+                                .clipShape(Capsule())
+                        }
+                        .buttonStyle(.plain)
+                        Button { auth.logout() } label: {
+                            Text("退出").font(.system(size: 12))
+                                .foregroundColor(.white.opacity(0.8))
+                        }
+                        .buttonStyle(.plain)
+                    }
                 }
             }
             .padding(16)
@@ -119,6 +161,12 @@ struct ProfileView: View {
             InfoRow(icon: "doc.plaintext.fill", title: "充电指南", value: "插枪·扫码·充值·充电·退款") {
                 store.showToast("充电指引：插枪 → 扫码 → 充值 → 开始充电 → 自动退款")
             }
+            Divider()
+            InfoRow(icon: "message.fill", title: "微信开放平台接入",
+                    value: AppConfig.isWeChatConfigured ? "已配置 AppID" : "待配置 AppID", showArrow: false)
+            Divider()
+            InfoRow(icon: "server.rack", title: "充电服务接口",
+                    value: AppConfig.hasBackend ? "已连接后端" : "未配置 · 演示模式", showArrow: false)
             Divider()
             InfoRow(icon: "gearshape.fill", title: "设置", value: nil)
         }
