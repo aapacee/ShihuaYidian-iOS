@@ -27,6 +27,10 @@ targets:
       - path: ShihuaYidian
     dependencies:
       - package: WechatOpenSDK
+      - sdk: WebKit.framework
+      - sdk: Security.framework
+      - sdk: CoreGraphics.framework
+      - sdk: libc++.tbd
     info:
       path: ShihuaYidian/Info.plist
       properties:
