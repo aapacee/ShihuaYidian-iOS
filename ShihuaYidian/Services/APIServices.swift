@@ -57,6 +57,15 @@ struct StationAPIService {
     }
 }
 
+// MARK: - 车辆接口（微信登录后按 openid 同步小程序绑定车辆）
+struct VehicleAPIService {
+    /// GET /user/vehicles → {"vehicles":[{id,plate,model,isDefault,isVerified}]}
+    func fetchVehicles() async throws -> [Vehicle] {
+        let data = try await APIClient.request(path: APIEndpoint.vehicles)
+        return try JSONDecoder().decode(VehicleListResponse.self, from: data).vehicles
+    }
+}
+
 // MARK: - 充电接口
 struct ChargeStatus: Codable {
     let kwh: Double

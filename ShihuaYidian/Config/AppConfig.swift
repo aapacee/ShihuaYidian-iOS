@@ -38,6 +38,7 @@ enum AppConfig {
 enum APIEndpoint {
     static let stations = "stations"
     static let wechatLogin = "auth/wechat"
+    static let vehicles = "user/vehicles"
     static let chargeStart = "charge/start"
     static let chargeStatus = "charge/status"
     static let chargeStop = "charge/stop"

@@ -66,6 +66,19 @@ struct LoginUser: Codable, Hashable {
     let avatar: String
 }
 
+/// 车辆信息：微信登录后由后端按 openid / unionid 关联小程序账号同步
+struct Vehicle: Codable, Identifiable, Hashable {
+    let id: String
+    let plate: String
+    let model: String?
+    let isDefault: Bool?
+    let isVerified: Bool?
+}
+
+struct VehicleListResponse: Codable {
+    let vehicles: [Vehicle]
+}
+
 enum StationFilter: String, CaseIterable, Identifiable {
     case nearby = "距离较近"
     case idle = "空闲较多"

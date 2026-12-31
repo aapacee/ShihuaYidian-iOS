@@ -100,7 +100,6 @@ struct HomeView: View {
             VStack(spacing: 14) {
                 locationBanner
                 brandBanner
-                quickEntries
                 stationSection
             }
             .padding(.horizontal, 12)
@@ -202,19 +201,6 @@ struct HomeView: View {
             .padding(16)
         }
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-    }
-
-    private var quickEntries: some View {
-        HStack(spacing: 0) {
-            QuickEntry(title: "我的订单", icon: "doc.text.fill") { store.tab = .orders }
-            QuickEntry(title: "卡券中心", icon: "ticket.fill") { store.activeSheet = .coupons }
-            QuickEntry(title: "我的车辆", icon: "car.fill") { store.tab = .profile }
-            QuickEntry(title: "我要开票", icon: "receipt.fill") { store.tab = .orders }
-            QuickEntry(title: "账户余额", icon: "creditcard.fill") { store.tab = .profile }
-        }
-        .padding(.vertical, 14)
-        .background(Color.white)
-        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
     // MARK: 站点列表 / 地图

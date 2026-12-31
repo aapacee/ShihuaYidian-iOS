@@ -52,7 +52,10 @@
   .svc .ic b{position:absolute;right:-4px;top:-4px;width:15px;height:15px;border-radius:50%;background:var(--red);
              color:#fff;font-size:8px;display:flex;align-items:center;justify-content:center}
   .svc small{font-size:10px;color:#3c4757}
-  .banner{margin:-26px 11px 12px;background:linear-gradient(110deg,#003980,#0069c9);border-radius:15px;padding:15px;color:#fff;position:relative;overflow:hidden}
+  .banner{margin:0 11px 12px;background:linear-gradient(110deg,#003980,#0069c9);border-radius:15px;padding:15px;color:#fff;position:relative;overflow:hidden}
+  .locbar{margin:-26px 11px 12px;background:#fff;border-radius:12px;padding:10px 11px;display:flex;align-items:center;gap:8px;box-shadow:0 4px 14px rgba(20,40,70,.07)}
+  .locbar .dot{width:26px;height:26px;border-radius:8px;background:#eaf2fd;color:var(--blue);display:flex;align-items:center;justify-content:center;font-size:13px}
+  .wxbtn{display:block;text-align:center;background:#0cba5c;color:#fff;font-size:13px;font-weight:600;padding:10px;border-radius:9px;margin-top:10px}
   .banner h3{margin:6px 0 3px;font-size:21px;letter-spacing:2px}
   .banner p{margin:0;font-size:9.5px;opacity:.78}
   .banner .btns{display:flex;gap:8px;margin-top:11px}
@@ -146,14 +149,14 @@
     </div>
     <div class="badges">
       <span class="badge">iOS 27.0 SDK</span><span class="badge">Xcode 27.0</span>
-      <span class="badge">SwiftUI</span><span class="badge">GitHub Actions 打包 IPA</span>
+      <span class="badge">SwiftUI</span><span class="badge">真实定位 · 摄像头扫码 · 微信登录</span><span class="badge">GitHub Actions 打包 IPA</span>
     </div>
   </header>
 
   <div class="grid">
     <!-- 首页 -->
     <div class="unit">
-      <div class="cap"><i></i>首页 <span>石化易电主视觉 · 附近充电站</span></div>
+      <div class="cap"><i></i>首页 <span>真实定位状态 · 附近充电站</span></div>
       <div class="phone">
         <div class="status"><span>9:41</span><span>●●● ▮</span></div>
         <div class="screen"><div class="scroll">
@@ -162,12 +165,17 @@
             <div class="loc">⌖ 马鞍山市 ▾</div>
             <div class="search">⌕ 查找地点/电站 <span class="go">搜索</span></div>
           </div>
+          <div class="locbar">
+            <div class="dot">⌖</div>
+            <div style="flex:1"><div style="font-size:11.5px;font-weight:600">已按真实位置排序</div>
+              <div style="font-size:9px;color:var(--sub);margin-top:2px">站点数据：内置离线数据（可配置真实接口）</div></div>
+            <span style="font-size:9px;color:var(--green)">● 定位已开启</span>
+          </div>
           <div class="banner"><div class="bolt">⚡</div>
             <div style="font-size:9px;opacity:.8">◉ 中国石化 SINOPEC</div>
             <h3>石化易电</h3><p>SINOPEC Recharge · 让充电像加油一样便利</p>
             <div class="btns"><span class="b1">▣ 扫码充电</span><span class="b2">⚡ 一键充电</span></div>
           </div>
-          <div class="quick"><div><i></i>我的订单</div><div><i></i>卡券中心</div><div><i></i>我的车辆</div><div><i></i>我要开票</div><div><i></i>账户余额</div></div>
           <div class="sect"><i></i>附近充电站 <em>共 6 座</em><span class="map">▤ 地图模式</span></div>
           <div class="chips"><span class="on">距离较近</span><span>空闲较多</span><span>推荐站点</span><span>常用站点</span></div>
           <div class="card">
@@ -250,14 +258,14 @@
 
     <!-- 我的 -->
     <div class="unit">
-      <div class="cap"><i></i>我的 <span>会员余额 · 我的服务 · 绑定车辆</span></div>
+      <div class="cap"><i></i>我的 <span>微信登录 · 车辆自动同步</span></div>
       <div class="phone">
         <div class="status light"><span>9:41</span><span>●●● ▮</span></div>
         <div class="screen"><div class="scroll">
           <div class="detailhead" style="background:#fff;color:var(--ink);border-bottom:1px solid var(--line)"><span>我的</span></div>
           <div class="profile">
-            <div class="u"><div class="av">♟</div><div><div style="font-size:15px;font-weight:600">易捷会员</div><div style="font-size:9.5px;opacity:.8;margin-top:4px">权益会员 · ID 8888 6626</div></div></div>
-            <div class="bal"><div><small>账户余额(元)</small><strong>128.60</strong></div><span>充值</span></div>
+            <div class="u"><div class="av">♟</div><div><div style="font-size:15px;font-weight:600">未登录</div><div style="font-size:9.5px;opacity:.8;margin-top:4px">使用微信一键登录</div></div></div>
+            <div class="wxbtn">◉ 微信登录（直接拉起手机微信）</div>
           </div>
           <div class="dcard" style="margin-top:0">
             <b style="font-size:13px">我的服务</b>
@@ -270,12 +278,13 @@
           </div>
           <div class="dcard" style="display:flex;align-items:center;gap:10px">
             <div class="ic" style="width:40px;height:40px;border-radius:10px;background:#eaf2fd;color:var(--blue);display:flex;align-items:center;justify-content:center;font-size:18px">车</div>
-            <div><b style="font-size:13px">皖E·D88866</b><div style="font-size:10px;color:var(--sub);margin-top:4px">纯电动 · 默认车辆</div></div>
-            <span style="margin-left:auto;font-size:9px;color:var(--green);background:#e8f8f1;padding:3px 6px;border-radius:4px">已认证</span>
+            <div style="font-size:11px;color:var(--sub);line-height:1.6">微信登录后，自动同步您在小程序绑定过的车辆</div>
           </div>
           <div class="dcard">
             <div class="drow"><span>☊ 客服电话</span><b>95105888 ›</b></div>
             <div class="drow"><span>▤ 充电指南</span><b>插枪·扫码·充值·充电·退款 ›</b></div>
+            <div class="drow"><span>◉ 微信开放平台接入</span><b>待配置 AppID</b></div>
+            <div class="drow"><span>▦ 充电服务接口</span><b>未配置 · 演示模式</b></div>
             <div class="drow"><span>⚙ 设置</span><b>›</b></div>
           </div>
         </div></div>
@@ -288,7 +297,8 @@
   </div>
 
   <footer>
-    界面预览为静态示意，数据均为演示数据，不连接中国石化真实业务接口。<br>
+    此页为静态界面预览；真机 App 已接入真实定位（CoreLocation / MapKit）、真实摄像头扫码（AVFoundation）与微信原生登录（WechatOpenSDK）。<br>
+    真实站点数据与充电启停需配置自有后端，微信登录需配置开放平台 AppID / Universal Link 及正式签名。<br>
     真机安装包由 GitHub Actions 在 xcode-27 镜像（Xcode 27.0 / iphoneos27.0 SDK）编译生成，发布在仓库 Release 的 ShihuaYidian-unsigned.ipa。
   </footer>
 </div>

@@ -24,6 +24,11 @@ final class AppStore: ObservableObject {
     @Published var usingLiveStations: Bool = false
     @Published var stationLoadingError: String? = nil
 
+    // 微信登录后自动同步的车辆（小程序绑定过的车辆）
+    @Published var vehicles: [Vehicle] = []
+    @Published var vehiclesLoading: Bool = false
+    @Published var vehiclesMessage: String? = nil
+
     // 充电状态
     @Published var chargingStation: Station? = nil
     @Published var chargingProgress: Double = 0.0
@@ -36,6 +41,7 @@ final class AppStore: ObservableObject {
     let locationService = LocationService()
     private let stationAPI = StationAPIService()
     private let chargingAPI = ChargingAPIService()
+    private let vehicleAPI = VehicleAPIService()
     private var cancellables = Set<AnyCancellable>()
     private var lastStatusPoll = Date.distantPast
 
@@ -46,6 +52,42 @@ final class AppStore: ObservableObject {
         WeChatAuthService.shared.objectWillChange
             .sink { [weak self] in self?.objectWillChange.send() }
             .store(in: &cancellables)
+        // 登录态变化（含启动时恢复登录态）→ 自动同步小程序绑定车辆
+        WeChatAuthService.shared.$user
+            .removeDuplicates()
+            .sink { [weak self] user in
+                guard let self = self else { return }
+                if user == nil {
+                    self.vehicles = []
+                    self.vehiclesMessage = nil
+                } else {
+                    Task { await self.loadVehicles() }
+                }
+            }
+            .store(in: &cancellables)
+    }
+
+    /// 微信登录后按 openid 拉取该用户在小程序绑定过的车辆
+    @MainActor
+    func loadVehicles() async {
+        guard WeChatAuthService.shared.user != nil else {
+            vehiclesMessage = "微信登录后自动同步您绑定的车辆"
+            return
+        }
+        guard AppConfig.hasBackend else {
+            vehicles = []
+            vehiclesMessage = "已登录微信，需配置后端接口后才能同步小程序绑定车辆"
+            return
+        }
+        vehiclesLoading = true
+        defer { vehiclesLoading = false }
+        do {
+            vehicles = try await vehicleAPI.fetchVehicles()
+            vehiclesMessage = vehicles.isEmpty ? "未查询到小程序绑定车辆" : nil
+        } catch {
+            vehicles = []
+            vehiclesMessage = "车辆同步失败：\(error.localizedDescription)"
+        }
     }
 
     // MARK: 真实定位

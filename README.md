@@ -22,6 +22,7 @@
 - **真实地图 / 导航**：MapKit 显示用户位置与站点价格气泡，相机居中到当前位置，50 km 内站点自动过滤；「导航」直接打开系统地图驾车路线。
 - **真实摄像头扫码**：`AVCaptureSession` + `AVCaptureMetadataOutput` 识别 QR 码，支持手电筒、重新扫描、手动输入终端编号、权限引导；识别结果（含 `stationId` 参数）用于发起充电。
 - **微信原生登录**：「我的 → 微信登录」直接 `SendAuthReq` 拉起手机微信，AppDelegate 处理 URL / Universal Link 回调拿到 code，交由自有后端用 AppSecret 换 openid/昵称/头像。AppSecret 只放服务端。
+- **车辆自动同步**：登录态变化（含启动恢复）即调用 `GET /user/vehicles`，按 openid / unionid 关联小程序账号，自动展示之前在「易捷加油」小程序绑定过的车辆；不再有写死的车牌。首页不含快捷入口宫格。
 - **真实接口适配器**：站点、充电启停/状态、微信 code 换取登录态全部走 `AppConfig.apiBaseURL`；配置了才启用真实流程。
 - **原有界面**：附近充电站四种筛选、站点详情与分时电价、充电中、订单、卡券中心弹层、我的；底栏仅 首页 / 订单 / 我的（无服务宫格、无活动标签）。
 
@@ -48,6 +49,7 @@ static let weChatUniversalLink = "https://你的域名/app/"
 | --- | --- | --- |
 | `GET /stations?lat=&lng=&radius=` | 当前位置、半径(km) | `{"stations":[{id,name,address,latitude,longitude,price,serviceFee,fastIdle,fastTotal,slowIdle,slowTotal,tags,openHours,phone,invoice}]}` |
 | `POST /auth/wechat` | `{"code":"微信授权码"}` | `{"openid","nickname","avatar"}`（服务端用 AppSecret 换取） |
+| `GET /user/vehicles` | 登录态（openid / unionid 关联小程序） | `{"vehicles":[{id,plate,model,isDefault,isVerified}]}` |
 | `POST /charge/start` | `{"stationId","terminalCode"}` | `{"sessionId"}` |
 | `GET /charge/status?sessionId=` | — | `{"kwh","soc","running"}` |
 | `POST /charge/stop` | `{"sessionId"}` | 200 |

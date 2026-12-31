@@ -118,7 +118,7 @@ struct ProfileView: View {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 4), spacing: 16) {
                 QuickEntry(title: "我的订单", icon: "doc.text.fill") { store.tab = .orders }
                 QuickEntry(title: "卡券中心", icon: "ticket.fill") { store.activeSheet = .coupons }
-                QuickEntry(title: "我的车辆", icon: "car.fill") { store.showToast("已绑定车辆：皖E·D88866") }
+                QuickEntry(title: "我的车辆", icon: "car.fill") { Task { await store.loadVehicles() } }
                 QuickEntry(title: "我要开票", icon: "receipt.fill") { store.tab = .orders }
                 QuickEntry(title: "钱包加油", icon: "creditcard.fill") { store.showToast("钱包加油演示") }
                 QuickEntry(title: "电子加油卡", icon: "wallet.pass.fill") { store.showToast("电子加油卡演示") }
@@ -133,19 +133,58 @@ struct ProfileView: View {
 
     private var vehicleCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            SectionTitle(title: "我的车辆")
-            HStack(spacing: 12) {
-                Image(systemName: "car.fill")
-                    .font(.system(size: 24)).foregroundColor(Brand.blue)
-                    .frame(width: 46, height: 46)
-                    .background(Brand.lightBlue)
-                    .clipShape(RoundedRectangle(cornerRadius: 10))
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("皖E·D88866").font(.system(size: 14.5, weight: .semibold)).foregroundColor(Brand.ink)
-                    Text("纯电动 · 默认车辆").font(.system(size: 11)).foregroundColor(Brand.sub)
+            HStack {
+                SectionTitle(title: "我的车辆")
+                if auth.user != nil {
+                    Button {
+                        Task { await store.loadVehicles() }
+                    } label: {
+                        Image(systemName: "arrow.clockwise")
+                            .font(.system(size: 13))
+                            .foregroundColor(Brand.blue)
+                    }
+                    .buttonStyle(.plain)
                 }
-                Spacer()
-                TagPill(text: "已认证", tint: Brand.green)
+            }
+
+            if auth.user == nil {
+                HStack(spacing: 10) {
+                    Image(systemName: "car.fill").font(.system(size: 20)).foregroundColor(Brand.sub)
+                    Text("微信登录后，自动同步您在小程序绑定过的车辆")
+                        .font(.system(size: 11.5)).foregroundColor(Brand.sub)
+                }
+                .padding(.vertical, 6)
+            } else if store.vehiclesLoading {
+                HStack(spacing: 8) {
+                    ProgressView()
+                    Text("正在同步绑定车辆…").font(.system(size: 11.5)).foregroundColor(Brand.sub)
+                }
+                .padding(.vertical, 6)
+            } else if store.vehicles.isEmpty {
+                Text(store.vehiclesMessage ?? "未查询到绑定车辆")
+                    .font(.system(size: 11.5)).foregroundColor(Brand.sub)
+                    .padding(.vertical, 6)
+            } else {
+                ForEach(store.vehicles) { vehicle in
+                    HStack(spacing: 12) {
+                        Image(systemName: "car.fill")
+                            .font(.system(size: 24)).foregroundColor(Brand.blue)
+                            .frame(width: 46, height: 46)
+                            .background(Brand.lightBlue)
+                            .clipShape(RoundedRectangle(cornerRadius: 10))
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(vehicle.plate)
+                                .font(.system(size: 14.5, weight: .semibold)).foregroundColor(Brand.ink)
+                            Text("\(vehicle.model ?? "纯电动")\(vehicle.isDefault == true ? " · 默认车辆" : "")")
+                                .font(.system(size: 11)).foregroundColor(Brand.sub)
+                        }
+                        Spacer()
+                        if vehicle.isVerified != false {
+                            TagPill(text: "已认证", tint: Brand.green)
+                        }
+                    }
+                    if vehicle.id != store.vehicles.last?.id { Divider() }
+                }
             }
         }
         .padding(14)

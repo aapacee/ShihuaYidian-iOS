@@ -82,7 +82,7 @@ jobs:
           - **构建环境**：GitHub Actions xcode-27 镜像，Xcode 27.0 + iphoneos27.0 SDK，最低支持 iOS 27.0。
           - **真实定位**：CoreLocation 使用期间定位 + 反查城市；站点按真实经纬度计算距离并排序，MapKit 真实地图显示用户位置与站点标注，导航跳转系统地图。
           - **真实摄像头扫码**：AVCaptureSession 实时识别充电桩二维码，支持手电筒、重新扫描、终端编号手动录入、权限引导。
-          - **微信原生登录**：SPM 集成 WechatOpenSDK，SendAuthReq 直接拉起手机微信，回调 code 交由自有后端换取用户信息；需在 AppConfig 与 project.yml 填入开放平台 AppID 与 Universal Link。
+          - **微信原生登录**：SPM 集成 WechatOpenSDK，SendAuthReq 直接拉起手机微信，回调 code 交由自有后端换取用户信息；登录后自动同步小程序绑定过的车辆；需在 AppConfig 与 project.yml 填入开放平台 AppID 与 Universal Link。
           - **真实接口适配器**：站点 / 充电启停 / 状态 / 微信 code 换取登录态均有可配置后端接口；未配置时界面明确标注「演示模式」，不伪造成功。
           - **安装说明**：本 IPA 为 **未签名** 包；微信登录与 Universal Link 回调需要正式签名 + 开放平台审核通过的移动应用。
           - **直接下载**：点击下方 ShihuaYidian-unsigned.ipa。"
